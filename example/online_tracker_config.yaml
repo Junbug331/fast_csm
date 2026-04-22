@@ -1,0 +1,49 @@
+# OnlineLocalTracker example config.
+#
+# Loaded by build/online_tracker_example.  All paths resolved relative to
+# FAST_CSM_PROJECT_DIR (the project root).
+
+# Map (built once at Init).
+w_map: pcd_files/w_map.pcd
+
+# Body-frame scan(s) used for tracking.  The example feeds them in order:
+# the first call to Track() bootstraps via MatchFullSubmap (no prior); each
+# subsequent call uses the windowed Match() with the prior pose.
+b_scans:
+  - pcd_files/b_map.pcd
+  - pcd_files/b_map.pcd
+  - pcd_files/b_map.pcd
+  - pcd_files/b_map.pcd
+
+# Optional output.
+registered_first_output:  pcd_files/online_first_registered.pcd
+registered_last_output:   pcd_files/online_last_registered.pcd
+
+log_level: info
+
+# Matching options for the underlying B&B grid (same shape as the
+# fast_csm_register example).
+match:
+  resolution: 0.05
+  branch_and_bound_depth: 7
+  min_score: 0.3
+  gaussian_sigma_cells: 2.5
+  scan_voxel_size: 0.05
+  angular_step_size_override: 0.005
+
+# Per-frame search window around the prior pose.  Smaller = faster but
+# requires the prior to be closer to truth.  Defaults below are sized for
+# scenes with reasonable IMU/odometry between frames.
+tracking:
+  linear_search_window:  0.25      # ±meters
+  angular_search_window: 0.30      # ±radians (~17°)
+  relocalize_on_failure: true      # MatchFullSubmap fallback if Match() fails
+
+# Optional Ceres sub-cell refinement (same as the registration example).
+ceres_refine:
+  enabled: true
+  max_iterations: 30
+  occupied_space_weight: 1.0
+  refine_blur_sigma_cells: 2.5
+  huber_delta: 0.3
+  inlier_threshold: 0.15

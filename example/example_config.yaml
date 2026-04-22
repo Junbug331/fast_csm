@@ -1,0 +1,47 @@
+# fast_csm example configuration.
+#
+# Loaded by build/fast_csm_register at startup.  All paths are resolved
+# relative to the project root (FAST_CSM_PROJECT_DIR at build time).
+
+# Input/output paths.
+w_map: data/slam_data1/map.pcd
+b_map: data/slam_data1/pointcloud_odom/1776309924126689/mergedpointcloud.pcd
+output: data/slam_data1/w_T_b.yaml
+
+# Optional: write b_map transformed by the recovered w_T_b, for visual
+# overlay against w_map in a point-cloud viewer.  Leave empty to skip.
+registered_output: data/slam_data1/registered.pcd
+
+# spdlog level: trace | debug | info | warn | error
+log_level: info
+
+# Branch-and-bound matcher options (see include/fast_csm/types.h).
+match:
+  resolution: 0.05                      # meters per cell
+  branch_and_bound_depth: 7             # precomputation stack depth
+  min_score: 0.3                        # [0, 1]; reject matches at or below
+  gaussian_sigma_cells: 2.5             # blur for the B&B grid
+  scan_voxel_size: 0.05                 # = resolution; keep a sparse LiDAR scan at full density
+  angular_step_size_override: 0.005     # radians; 0 -> auto (Cartographer formula)
+  max_range: 0.0                        # meters; 0 -> infer from scan
+
+# Optional Ceres nonlinear refinement.  Only honored when the library
+# was built with FAST_CSM_USE_CERES=ON.
+ceres_refine:
+  enabled: true
+  max_iterations: 30
+  occupied_space_weight: 1.0
+  refine_blur_sigma_cells: 2.0          # tight blur: sharper near-wall gradient
+  huber_delta: 0.3                      # robust to outlier scan returns
+  inlier_threshold: 0.15                # drop scan points not near any wall
+
+# Optional final ICP polish (Open3D RegistrationICP, point-to-point).  Runs
+# *after* Ceres with the refined pose as its initial guess; per-point
+# correspondence search squeezes out the last centimeter the grid-based
+# Ceres pass can't reach.  Adds ~25–200 ms depending on cloud size.
+icp_polish:
+  enabled: true
+  max_iterations: 50
+  max_correspondence_distance: 0.5      # meters; bigger = more tolerant of init drift
+  relative_fitness: 1.0e-6              # converge when |Δfitness|/fitness <
+  relative_rmse:    1.0e-6              # converge when |ΔRMSE|/RMSE   <

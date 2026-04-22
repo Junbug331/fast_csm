@@ -1,0 +1,49 @@
+# OnlineLocalTracker dataset runner config.
+#
+# Mirrors rovislam2d/example/rovislam2d_example.cpp's flow:
+#   - Iterate timestamp folders under {dataset_dir}/pointcloud_odom/.
+#   - Each folder has mergedpointcloud.pcd (LiDAR scan in body frame) and
+#     odom.txt (rigid-body pose with quaternion — we use the YAW only,
+#     same as rovislam2d's "IMU rotation only" convention).
+#   - Track every scan against {dataset_dir}/map.pcd, visualize live.
+
+dataset_dir: data/slam_data1     # also try: data/slam_data2
+
+visualize:        true           # live Open3D window (auto-off if no $DISPLAY)
+max_frames:       0              # 0 = run all frames in the dataset
+frame_skip:       0              # 0 = use every frame; N = use every (N+1)th
+trajectory_csv:   data/slam_data1/trajectory.csv   # empty -> don't write
+log_level:        info
+
+# Same shape as the registration example.
+match:
+  resolution: 0.05
+  branch_and_bound_depth: 7
+  min_score: 0.3
+  gaussian_sigma_cells: 2.5
+  scan_voxel_size: 0.05
+  angular_step_size_override: 0.005
+
+tracking:
+  linear_search_window:  0.30      # ±meters (per frame)
+  angular_search_window: 0.30      # ±radians (per frame)
+  relocalize_on_failure: true
+
+ceres_refine:
+  enabled: true
+  max_iterations: 30
+  occupied_space_weight: 1.0
+  refine_blur_sigma_cells: 2.5
+  huber_delta: 0.3
+  inlier_threshold: 0.15
+
+# Optional final ICP polish per frame (Open3D RegistrationICP, point-to-
+# point).  Runs after the tracker's Ceres refinement; the polished pose is
+# pushed back into the tracker state so the next frame's prior uses it.
+# Adds ~25–100 ms.
+icp_polish:
+  enabled: true
+  max_iterations: 30
+  max_correspondence_distance: 0.3     # meters; bigger = more tolerant of drift
+  relative_fitness: 1.0e-6             # converge when |Δfitness|/fitness <
+  relative_rmse:    1.0e-6             # converge when |ΔRMSE|/RMSE   <

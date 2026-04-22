@@ -1,0 +1,32 @@
+# fast_csm test configuration.
+#
+# Loaded by build/test_registration at startup.  Paths are resolved relative
+# to the project root (FAST_CSM_PROJECT_DIR at build time).
+#
+# Per-test ground-truth transforms, FOV masks, and noise seeds are test
+# fixtures and live in the test source, not here.
+
+# Input/output paths (shared by all tests).
+w_map: pcd_files/w_map.pcd
+b_map: pcd_files/b_map.pcd
+ground_truth: pcd_files/ground_truth_w_T_b.yaml
+
+# Matcher options shared by every test case.
+match:
+  resolution: 0.05
+  branch_and_bound_depth: 7
+  min_score: 0.3
+  gaussian_sigma_cells: 2.5
+  scan_voxel_size: 0.0
+  angular_step_size_override: 0.005
+
+# Ceres refinement is OFF by default for tests — gating checks that B&B
+# alone reaches within cell-quantization tolerance.  Flip to true here if
+# you want the test suite to also validate refinement behavior.
+ceres_refine:
+  enabled: false
+  max_iterations: 20
+  occupied_space_weight: 1.0
+  refine_blur_sigma_cells: 5.0
+  huber_delta: 0.0
+  inlier_threshold: 0.0

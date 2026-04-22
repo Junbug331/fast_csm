@@ -1,0 +1,11 @@
+.claude
+.omc
+.vscode
+build
+data
+pcd_files
+results
+__pycache__
+register_data1
+tmp_data
+compile_commands.json
